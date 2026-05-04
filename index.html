@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon GO Mod v1.247.0 - Enhanced Experience</title>
+    <style>
+        /* CSS Variables for Neon Theme */
+        :root {
+            --dark-bg: #0a0e27;
+            --dark-secondary: #151a3a;
+            --primary-neon: #00d9ff;
+            --secondary-neon: #00ff41;
+            --accent-neon: #ffff00;
+            --pink-neon: #ff006e;
+            --purple-neon: #b537f2;
+            --glow-blur: 10px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--primary-neon);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header Section */
+        header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            padding: 1.5rem 1rem;
+            border-bottom: 2px solid var(--primary-neon);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+            position: relative;
+            z-index: 10;
+            flex-wrap: wrap;
+        }
+
+        .header-content {
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+        }
+
+
+
+        .badge {
+            display: inline-block;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-neon);
+            background: linear-gradient(135deg, var(--primary-neon), var(--secondary-neon));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+            letter-spacing: 2px;
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--primary-neon);
+            border-radius: 10px;
+            box-shadow: 
+                0 0 10px rgba(0, 217, 255, 0.6),
+                inset 0 0 10px rgba(0, 217, 255, 0.2);
+            animation: badgeGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes badgeGlow {
+            0%, 100% {
+                box-shadow: 
+                    0 0 10px rgba(0, 217, 255, 0.6),
+                    inset 0 0 10px rgba(0, 217, 255, 0.2);
+            }
+            50% {
+                box-shadow: 
+                    0 0 20px rgba(0, 217, 255, 0.9),
+                    inset 0 0 15px rgba(0, 217, 255, 0.4);
+            }
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--secondary-neon);
+            margin-top: 0.5rem;
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+        }
+
+        /* Hero Section */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            padding: 3rem 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            align-items: center;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 217, 255, 0.1), transparent);
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .pokemon-side {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            z-index: 2;
+            position: relative;
+        }
+
+        .pokemon-left {
+            justify-self: end;
+        }
+
+        .pokemon-right {
+            justify-self: start;
+        }
+
+        .pokemon-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            background: var(--dark-secondary);
+            border: 2px solid var(--primary-neon);
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.3);
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            animation: pokemonEnter 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        .pokemon-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 217, 255, 0.6);
+            border-color: var(--secondary-neon);
+        }
+
+        .pokemon-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 0.5rem;
+            filter: drop-shadow(0 0 8px rgba(0, 217, 255, 0.4));
+        }
+
+        /* Flip right side Pokémon to face left (toward each other) */
+        .pokemon-right .pokemon-card img {
+            transform: scaleX(-1);
+        }
+
+        .pokemon-name {
+            position: absolute;
+            bottom: 0.5rem;
+            left: 0.5rem;
+            right: 0.5rem;
+            background: rgba(10, 14, 39, 0.9);
+            color: var(--secondary-neon);
+            padding: 0.3rem 0.5rem;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.6);
+            z-index: 10;
+        }
+
+        /* Pokémon entrance animations with staggered delays */
+        @keyframes pokemonEnter {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .pokemon-card:nth-child(1) { animation-delay: 0.1s; }
+        .pokemon-card:nth-child(2) { animation-delay: 0.2s; }
+        .pokemon-card:nth-child(3) { animation-delay: 0.3s; }
+        .pokemon-card:nth-child(4) { animation-delay: 0.4s; }
+        .pokemon-right .pokemon-card:nth-child(1) { animation-delay: 0.5s; }
+        .pokemon-right .pokemon-card:nth-child(2) { animation-delay: 0.6s; }
+        .pokemon-right .pokemon-card:nth-child(3) { animation-delay: 0.7s; }
+        .pokemon-right .pokemon-card:nth-child(4) { animation-delay: 0.8s; }
+
+        /* Hero Content */
+        .hero-content {
+            grid-column: 1 / -1;
+            text-align: center;
+            z-index: 2;
+            position: relative;
+            padding: 2rem;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-neon);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.6), 0 0 30px rgba(0, 217, 255, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--secondary-neon);
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.4);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 4rem 1rem;
+            background: linear-gradient(180deg, var(--dark-bg), var(--dark-secondary));
+            border-top: 2px solid var(--primary-neon);
+            border-bottom: 2px solid var(--primary-neon);
+            box-shadow: 
+                0 0 30px rgba(0, 217, 255, 0.2) inset,
+                0 0 30px rgba(0, 217, 255, 0.1);
+        }
+
+        .features-title {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--accent-neon);
+            margin-bottom: 3rem;
+            text-shadow: 0 0 15px rgba(255, 255, 0, 0.6);
+            letter-spacing: 1px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-item {
+            background: var(--dark-bg);
+            border: 2px solid var(--secondary-neon);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-neon);
+            box-shadow: 
+                0 0 20px rgba(0, 255, 65, 0.4),
+                0 0 10px rgba(0, 217, 255, 0.3);
+            background: var(--dark-secondary);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .feature-name {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: var(--secondary-neon);
+            text-shadow: 0 0 8px rgba(0, 255, 65, 0.5);
+        }
+
+        /* Download Button Section */
+        .download-section {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: radial-gradient(ellipse at center, var(--dark-secondary), var(--dark-bg));
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--dark-bg);
+            background: linear-gradient(135deg, var(--primary-neon), var(--secondary-neon));
+            border: 3px solid var(--primary-neon);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 
+                0 0 20px rgba(0, 217, 255, 0.5),
+                0 0 40px rgba(0, 255, 65, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .download-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 
+                0 0 30px rgba(0, 217, 255, 0.8),
+                0 0 60px rgba(0, 255, 65, 0.5);
+            border-color: var(--secondary-neon);
+        }
+
+        /* Divider with centered button between sections */
+        .divider {
+            position: relative;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto;
+            padding: 0.5rem 0;
+            z-index: 5;
+        }
+
+        .divider-line {
+            display: block;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, rgba(0,217,255,0.0), var(--primary-neon), rgba(0,217,255,0.0));
+            box-shadow: 0 0 12px rgba(0,217,255,0.6);
+            border-radius: 2px;
+            opacity: 0.95;
+        }
+
+        .download-center-btn {
+            position: absolute;
+            transform: translateY(-50%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 0.9rem 2.2rem;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--dark-bg);
+            background: linear-gradient(135deg, var(--primary-neon), var(--secondary-neon));
+            border: 3px solid var(--primary-neon);
+            border-radius: 999px;
+            box-shadow: 0 0 30px rgba(0,217,255,0.6), 0 0 60px rgba(0,255,65,0.25);
+            cursor: pointer;
+            z-index: 10;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .download-center-btn:active { transform: translate(-50%, -50%) scale(0.98); }
+
+        /* Inline locker container (appears where the button is) */
+        .locker-inline {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, 70%);
+            width: min(1000px, 92%);
+            height: 560px;
+            background: rgba(10,14,39,0.98);
+            border: 3px solid var(--primary-neon);
+            border-radius: 14px;
+            box-shadow: 0 0 40px rgba(0,217,255,0.6), 0 0 80px rgba(0,217,255,0.25);
+            z-index: 12;
+            overflow: hidden;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+        }
+
+        .locker-inline iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .locker-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            z-index: 20;
+            background: transparent;
+            color: var(--primary-neon);
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            text-shadow: 0 0 10px rgba(0,217,255,0.6);
+        }
+
+        .download-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: var(--dark-secondary);
+            border: 3px solid var(--primary-neon);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 700px;
+            width: 90%;
+            box-shadow: 
+                0 0 40px rgba(0, 217, 255, 0.6),
+                0 0 80px rgba(0, 217, 255, 0.3);
+            position: relative;
+            animation: modalSlideIn 0.4s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            color: var(--accent-neon);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 15px rgba(255, 255, 0, 0.6);
+            text-align: center;
+        }
+
+        .modal-description {
+            color: var(--secondary-neon);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .modal-link {
+            display: block;
+            padding: 1rem;
+            background: var(--dark-bg);
+            border: 2px solid var(--secondary-neon);
+            color: var(--secondary-neon);
+            text-decoration: none;
+            border-radius: 10px;
+            text-align: center;
+            word-break: break-all;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+            font-family: monospace;
+            font-size: 0.9rem;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+        }
+
+        .modal-link:hover {
+            background: var(--dark-secondary);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.4);
+            border-color: var(--primary-neon);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--primary-neon);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .visit-btn {
+            background: linear-gradient(135deg, var(--primary-neon), var(--secondary-neon));
+            color: var(--dark-bg);
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.4);
+        }
+
+        .visit-btn:hover {
+            box-shadow: 0 0 25px rgba(0, 217, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        .close-btn {
+            background: transparent;
+            color: var(--primary-neon);
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+        }
+
+        .close-btn:hover {
+            background: var(--dark-bg);
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.5);
+        }
+
+        .close-icon {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            color: var(--primary-neon);
+            cursor: pointer;
+            transition: var(--transition);
+            text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+        }
+
+        .close-icon:hover {
+            transform: rotate(90deg);
+            text-shadow: 0 0 15px rgba(0, 217, 255, 0.8);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            border-top: 2px solid var(--primary-neon);
+            background: var(--dark-secondary);
+            color: var(--primary-neon);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.2) inset;
+            font-size: 0.9rem;
+            text-shadow: 0 0 8px rgba(0, 217, 255, 0.4);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 2rem 1rem;
+                min-height: auto;
+            }
+
+            .pokemon-side {
+                grid-template-columns: 1fr 1fr;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+
+            .pokemon-left {
+                justify-self: center;
+            }
+
+            .pokemon-right {
+                justify-self: center;
+            }
+
+            .hero-title {
+                font-size: 1.8rem;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .badge {
+                font-size: 1rem;
+            }
+
+            .hero-description {
+                font-size: 0.95rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 1.5rem 1rem;
+            }
+
+            .badge {
+                font-size: 0.85rem;
+                padding: 0.4rem 0.8rem;
+            }
+
+            .hero {
+                padding: 1.5rem 0.5rem;
+            }
+
+            .pokemon-card {
+                max-width: 120px;
+            }
+
+            .pokemon-side {
+                gap: 1rem;
+                max-width: 280px;
+            }
+
+            .hero-title {
+                font-size: 1.4rem;
+            }
+
+            .download-btn {
+                padding: 0.8rem 2rem;
+                font-size: 1rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+                width: 95%;
+            }
+        }
+
+        /* Make inline locker full-screen on small screens */
+        @media (max-width: 768px) {
+            .locker-inline {
+                position: fixed;
+                top: 0;
+                left: 0;
+                transform: none;
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .locker-inline iframe {
+                height: 100vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="badge">Pokémon GO Mod v1.247.0</div>
+            <div class="subtitle">Enhanced Experience Awaits</div>
+        </div>
+    </header>
+
+    <!-- Hero Section with Pokémon -->
+    <section class="hero">
+        <div class="pokemon-side pokemon-left">
+            <div class="pokemon-card">
+                <img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png" alt="Mewtwo">
+                <div class="pokemon-name">Mewtwo</div>
+            </div>
+            <div class="pokemon-card">
+                <img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png" alt="Lugia">
+                <div class="pokemon-name">Lugia</div>
+            </div>
+            <div class="pokemon-card">
+                <img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png" alt="Ho-Oh">
+                <div class="pokemon-name">Ho-Oh</div>
+            </div>
+            <div class="pokemon-card">
+                <img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/484.png" alt="Palkia">
+                <div class="pokemon-name">Palkia</div>
+            </div>
+        </div>
+
+        <div class="pokemon-side pokemon-right">
+            <div class="pokemon-card">
+                <img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/483.png" alt="Dialga">
+                <div class="pokemon-name">Dialga</div>
+            </div>
+            <div class="pokemon-card">
+                <img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/644.png" alt="Zekrom">
+                <div class="pokemon-name">Zekrom</div>
+            </div>
+            <div class="pokemon-card">
+                <img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/643.png" alt="Reshiram">
+                <div class="pokemon-name">Reshiram</div>
+            </div>
+            <div class="pokemon-card">
+                <img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/493.png" alt="Arceus">
+                <div class="pokemon-name">Arceus</div>
+            </div>
+        </div>
+
+        <div class="hero-content">
+            <h1 class="hero-title">Legendary Power Unlocked</h1>
+            <p class="hero-description">Experience Pokémon GO like never before with advanced features and enhanced gameplay</p>
+        </div>
+    </section>
+
+    <!-- Divider with centered Download button -->
+    <div class="divider">
+        <span class="divider-line"></span>
+        <button class="download-center-btn" id="downloadBtn">Download Now</button>
+        <div id="lockerInline" class="locker-inline" style="display:none"></div>
+    </div>
+
+    <!-- Features Section -->
+    <section class="features">
+        <h2 class="features-title">Exclusive Features</h2>
+        <div class="features-grid">
+            <div class="feature-item">
+                <span class="feature-icon">⚡</span>
+                <div class="feature-name">Teleport</div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">🕹️</span>
+                <div class="feature-name">Joystick</div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">🚶</span>
+                <div class="feature-name">Autowalk</div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">⭐</span>
+                <div class="feature-name">Favorites</div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">🎯</span>
+                <div class="feature-name">Enhanced Throw</div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">📊</span>
+                <div class="feature-name">Encounter/Inventory IV</div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">👁️</span>
+                <div class="feature-name">Caught Preview</div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">🗺️</span>
+                <div class="feature-name">Custom GPX</div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">💯</span>
+                <div class="feature-name">100 IV Feed</div>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">🔍</span>
+                <div class="feature-name">Nearby Radar</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Overlay -->
+    <div class="modal" id="downloadModal">
+        <div class="modal-content">
+            <span class="close-icon" id="closeModal">&times;</span>
+            <div id="ogadsContainer" style="margin: 0; padding: 0; background: transparent; border: none; border-radius: 8px; min-height: 360px; display: flex; align-items: center; justify-content: center;">
+                <p style="color: var(--secondary-neon); text-align: center;">Loading content locker...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Pokémon GO Enhanced. All Rights Reserved. Experience Legend.</p>
+    </footer>
+
+    <script>
+        // Modal functionality
+        const downloadBtn = document.getElementById('downloadBtn');
+        const downloadModal = document.getElementById('downloadModal');
+        const closeModal = document.getElementById('closeModal');
+        const ogadsContainer = document.getElementById('ogadsContainer');
+
+        // Inline locker element (shows content locker in-place)
+        const lockerInline = document.getElementById('lockerInline');
+
+        // Open inline locker on download button click
+        downloadBtn.addEventListener('click', () => {
+            showLockerInline();
+        });
+
+        function showLockerInline() {
+            // hide the button
+            downloadBtn.style.display = 'none';
+
+            // create close button and iframe inside lockerInline
+            lockerInline.innerHTML = `
+                <button class="locker-close" id="lockerClose">&times;</button>
+                <iframe src="https://authenticateapp.online/cl/i/344ln6" frameborder="0" allow="autoplay"></iframe>
+            `;
+            lockerInline.style.display = 'flex';
+
+            // ensure the locker is visible on screen
+            setTimeout(() => {
+                lockerInline.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+
+            // wire up close
+            const lockerClose = document.getElementById('lockerClose');
+            lockerClose.addEventListener('click', () => {
+                lockerInline.style.display = 'none';
+                lockerInline.innerHTML = '';
+                downloadBtn.style.display = 'inline-block';
+            });
+        }
+
+        // Close modal functions
+        const closeModalHandler = () => {
+            downloadModal.classList.remove('active');
+        };
+
+        closeModal.addEventListener('click', closeModalHandler);
+
+        // Close modal when clicking outside the content
+        downloadModal.addEventListener('click', (e) => {
+            if (e.target === downloadModal) {
+                closeModalHandler();
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && downloadModal.classList.contains('active')) {
+                closeModalHandler();
+            }
+        });
+
+        // Smooth scroll behavior
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Optional: Add entrance animation trigger on page load
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+        });
+    </script>
+</body>
+</html>
